@@ -1,0 +1,20 @@
+# Python / backend
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+backend/.env
+backend/*.db
+backend/*.sqlite
+
+# Node / mobile (cuando lo crees)
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/*.log
+
+# Generales
+.DS_Store
+*.log
+.env
+.env.local
