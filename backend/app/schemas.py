@@ -13,9 +13,21 @@ class LoginInput(SQLModel):
     password: str
 
 
+class ProfileUpdateInput(SQLModel):
+    peso_kg: Optional[float] = None
+    altura_cm: Optional[float] = None
+    fecha_nacimiento: Optional[date] = None
+    sexo: Optional[str] = None
+
+
 class RutinaEjercicioInput(SQLModel):
     ejercicio_id: int
     orden: int
+    series_objetivo: Optional[int] = None
+    repeticiones_objetivo: Optional[int] = None
+
+
+class RutinaEjercicioObjetivosInput(SQLModel):
     series_objetivo: Optional[int] = None
     repeticiones_objetivo: Optional[int] = None
 

@@ -1,4 +1,4 @@
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from typing import Optional
 from sqlmodel import SQLModel, Field, Relationship
 
@@ -7,7 +7,7 @@ class Usuario(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     username: str = Field(index=True, unique=True)
     password_hash: str
-    fecha_registro: datetime = Field(default_factory=datetime.utcnow)
+    fecha_registro: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     peso_kg: Optional[float] = None
     altura_cm: Optional[float] = None
     fecha_nacimiento: Optional[date] = None
@@ -27,7 +27,7 @@ class Rutina(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     usuario_id: int = Field(foreign_key="usuario.id", index=True)
     nombre: str
-    fecha_creacion: datetime = Field(default_factory=datetime.utcnow)
+    fecha_creacion: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     activa: bool = True
     dias: list["RutinaDia"] = Relationship(
         back_populates="rutina",

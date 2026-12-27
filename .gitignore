@@ -18,3 +18,7 @@ mobile/*.log
 *.log
 .env
 .env.local
+mobile/node_modules/
+mobile/android/
+mobile/ios/
+mobile/.expo/

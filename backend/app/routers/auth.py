@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from app.database import get_session
 from app.models import Usuario
-from app.schemas import RegisterInput, LoginInput
+from app.schemas import RegisterInput, LoginInput, ProfileUpdateInput
 from app.auth import hash_password, verify_password, create_access_token
 from app.deps import get_current_user
 
@@ -30,4 +30,18 @@ def login(data: LoginInput, session: Session = Depends(get_session)):
 
 @router.get("/me")
 def me(current: Usuario = Depends(get_current_user)):
+    return current
+
+
+@router.put("/me")
+def update_me(
+    data: ProfileUpdateInput,
+    current: Usuario = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(current, field, value)
+    session.add(current)
+    session.commit()
+    session.refresh(current)
     return current

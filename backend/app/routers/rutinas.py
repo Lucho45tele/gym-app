@@ -2,7 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from app.database import get_session
 from app.models import Rutina, RutinaDia, RutinaEjercicio, Usuario
-from app.schemas import RutinaInput, RutinaDiaInput, RutinaEjercicioInput
+from app.schemas import (
+    RutinaInput,
+    RutinaDiaInput,
+    RutinaEjercicioInput,
+    RutinaEjercicioObjetivosInput,
+)
 from app.deps import get_current_user
 
 router = APIRouter()
@@ -148,6 +153,30 @@ def agregar_ejercicio(rutina_id: int, dia_id: int, ej: RutinaEjercicioInput, cur
         series_objetivo=ej.series_objetivo,
         repeticiones_objetivo=ej.repeticiones_objetivo,
     ))
+    session.commit()
+    session.refresh(rutina)
+    return _detalle(rutina, session)
+
+
+@router.put("/{rutina_id}/dias/{dia_id}/ejercicios/{re_id}")
+def actualizar_ejercicio(
+    rutina_id: int,
+    dia_id: int,
+    re_id: int,
+    data: RutinaEjercicioObjetivosInput,
+    current: Usuario = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    rutina = _get_propia(rutina_id, current, session)
+    dia = session.get(RutinaDia, dia_id)
+    if not dia or dia.rutina_id != rutina.id:
+        raise HTTPException(status_code=404, detail="Día no encontrado")
+    re = session.get(RutinaEjercicio, re_id)
+    if not re or re.rutina_dia_id != dia.id:
+        raise HTTPException(status_code=404, detail="Ejercicio del día no encontrado")
+    re.series_objetivo = data.series_objetivo
+    re.repeticiones_objetivo = data.repeticiones_objetivo
+    session.add(re)
     session.commit()
     session.refresh(rutina)
     return _detalle(rutina, session)
